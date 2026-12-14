@@ -38,13 +38,7 @@ ModCluster Web Builder on http://localhost:8765  (models cache: /home/you/.cache
 
 Open http://localhost:8765, pick an example such as "A gym workout log" or type your own, and press **Build**.
 
-> **SDK version note.** `ModCluster.build_app()` is on `main` of [davolu/modcluster-sdk](https://github.com/davolu/modcluster-sdk) (merged in [pull request #4](https://github.com/davolu/modcluster-sdk/pull/4)) but is not in a PyPI release yet, so `requirements.txt` installs the SDK from `main` with git:
->
-> ```text
-> modcluster[builder] @ git+https://github.com/davolu/modcluster-sdk.git@main#subdirectory=python
-> ```
->
-> Once it is released this becomes `pip install "modcluster[builder]"`, which installs the prebuilt runtime. Installing from git builds the SDK from source and has no prebuilt runtime, so until the release the SDK compiles it once on first use and needs gcc or clang for that.
+> **SDK version.** Needs `modcluster` 0.2.2 or newer from PyPI, which `requirements.txt` installs. That release ships the precompiled runtime, so no C compiler is needed.
 
 ## Options
 
