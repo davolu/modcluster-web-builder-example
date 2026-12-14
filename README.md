@@ -12,6 +12,12 @@ The UI is plain HTML, CSS and JavaScript (no framework, no build step, no CDN), 
 
 This repo contains no model weights and no secrets. The SDK downloads the models with your API key.
 
+## Demo video
+
+[![Watch the demo: build a full Next.js app from one prompt](https://img.youtube.com/vi/nSRcu0m3m3w/maxresdefault.jpg)](https://www.youtube.com/watch?v=nSRcu0m3m3w)
+
+Watch it build an invoice tracker from one prompt: [Local AI App Builder demo on YouTube](https://www.youtube.com/watch?v=nSRcu0m3m3w).
+
 ## Requirements
 
 - Python 3.9+
