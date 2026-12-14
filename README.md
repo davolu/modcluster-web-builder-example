@@ -22,9 +22,10 @@ Watch it build an invoice tracker from one prompt: [Local AI App Builder demo on
 
 - Python 3.9+
 - Node.js 18.18+ with npm (to compile and run the generated Next.js app)
-- A C compiler (gcc or clang), used once to build the SDK's small native runtime
 - A ModCluster API key, free at https://modcluster.com/dashboard (needed for the first download only)
 - Disk: the 9 tiny specialist models are about 63 MB each, about 570 MB in total (downloaded once)
+
+**No C compiler is needed.** The SDK ships its small native runtime precompiled for Linux (x86-64 and ARM64), macOS (Intel and Apple silicon) and Windows (x86-64). A compiler (gcc or clang) is only a fallback for an unusual platform that has no prebuilt wheel.
 
 ## Quick start
 
@@ -43,13 +44,7 @@ ModCluster Web Builder on http://localhost:8765  (models cache: /home/you/.cache
 
 Open http://localhost:8765, pick an example such as "A gym workout log" or type your own, and press **Build**.
 
-> **SDK version note.** `ModCluster.build_app()` is on `main` of [davolu/modcluster-sdk](https://github.com/davolu/modcluster-sdk) (merged in [pull request #4](https://github.com/davolu/modcluster-sdk/pull/4)) but is not in a PyPI release yet, so `requirements.txt` installs the SDK from `main` with git:
->
-> ```text
-> modcluster[builder] @ git+https://github.com/davolu/modcluster-sdk.git@main#subdirectory=python
-> ```
->
-> Once it is released this becomes `pip install "modcluster[builder]"`.
+> **SDK version.** Needs `modcluster` 0.2.2 or newer from PyPI, which `requirements.txt` installs. That release ships the precompiled runtime, so no C compiler is needed.
 
 ## Options
 
@@ -67,13 +62,12 @@ npx next start        # or: npx next dev
 
 ## How caching works
 
-The first build downloads the 9 tiny specialist models once (about 570 MB, sha256 checked) into ``/.cache/modcluster/nextjs/`, compiles the native runtime and runs `npm ci` once for the Next.js template. After that every build runs offline from the cache, with no internet needed. Change the location with `MODCLUSTER_CACHE`.
+The first build downloads the 9 tiny specialist models once (about 570 MB, sha256 checked) into `~/.cache/modcluster/nextjs/` and runs `npm ci` once for the Next.js template. The native runtime comes bundled with the SDK, so nothing is compiled. After that every build runs offline from the cache, with no internet needed. Change the location with `MODCLUSTER_CACHE`.
 
 | Path | What it is |
 | --- | --- |
-| ``/.cache/modcluster/nextjs/<model>/` | weights for each of the 9 tiny specialist models |
-| ``/.cache/modcluster/nextjs/_runtime/` | the compiled cr4gen runtime |
-| ``/.cache/modcluster/nextjs/_template-*/` | the Next.js + Prisma template and its `node_modules` (shared by every generated app) |
+| `~/.cache/modcluster/nextjs/<model>/` | weights for each of the 9 tiny specialist models |
+| `~/.cache/modcluster/nextjs/_template-*/` | the Next.js + Prisma template and its `node_modules` (shared by every generated app) |
 
 ## The 9 tiny specialist models
 
