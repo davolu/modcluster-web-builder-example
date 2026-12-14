@@ -7,11 +7,13 @@ and each finished app is served with "next start" on a local port for the live p
 from __future__ import annotations
 
 import argparse
+import atexit
 import json
 import mimetypes
 import os
 import re
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -57,15 +59,17 @@ class Preview:
     def __init__(self, port: int):
         self.port = port
         self.proc: Optional[subprocess.Popen] = None
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()
 
     def start(self, app_dir: str) -> str:
         with self.lock:
             self.stop()
             nxt = os.path.join(app_dir, "node_modules", ".bin", "next.cmd" if os.name == "nt" else "next")
             env = dict(os.environ, NEXT_TELEMETRY_DISABLED="1", PORT=str(self.port))
+            # Own process group (session) so stop() can end next and any children it starts.
+            group = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
             self.proc = subprocess.Popen([nxt, "start", "-p", str(self.port), "-H", "127.0.0.1"], cwd=app_dir, env=env,
-                                         stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+                                         stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, **group)
             url = "http://localhost:%d" % self.port
             for _ in range(120):
                 try:
@@ -77,14 +81,41 @@ class Preview:
                     time.sleep(0.5)
             return url
 
+    def _signal_group(self, proc: subprocess.Popen, sig: int) -> None:
+        try:
+            if os.name == "nt":
+                if sig == signal.SIGTERM:
+                    proc.terminate()
+                else:
+                    subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], stdout=subprocess.DEVNULL,
+                                   stderr=subprocess.DEVNULL)
+            else:
+                os.killpg(proc.pid, sig)
+        except (ProcessLookupError, PermissionError, OSError):
+            pass
+
     def stop(self) -> None:
-        if self.proc and self.proc.poll() is None:
-            self.proc.terminate()
+        """Stop the preview server and everything in its process group. Safe to call more than once."""
+        with self.lock:
+            proc = self.proc
+            if proc is None:
+                return
+            self.proc = None
+            self._signal_group(proc, signal.SIGTERM)
             try:
-                self.proc.wait(timeout=10)
+                proc.wait(timeout=10)
             except subprocess.TimeoutExpired:
-                self.proc.kill()
-        self.proc = None
+                self._signal_group(proc, getattr(signal, "SIGKILL", signal.SIGTERM))
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    pass
+            if os.name != "nt":
+                # Make sure no child in the group outlives the preview.
+                try:
+                    os.killpg(proc.pid, signal.SIGTERM)
+                except (ProcessLookupError, PermissionError, OSError):
+                    pass
 
 
 class State:
@@ -238,11 +269,22 @@ def main() -> None:
     srv = ThreadingHTTPServer((a.host, a.port), make_handler(state))
     srv.daemon_threads = True
     print("ModCluster Web Builder on http://localhost:%d  (models cache: %s)" % (a.port, client.cache.cache_dir), flush=True)
+    # Stop the live preview whenever this server exits: Ctrl+C (SIGINT), kill/terminal close (SIGTERM, SIGHUP),
+    # or a normal exit (atexit).
+    atexit.register(state.preview.stop)
+
+    def _shutdown(signum: int, frame: Any) -> None:
+        raise SystemExit(128 + signum)
+
+    for sig in (signal.SIGINT, signal.SIGTERM, getattr(signal, "SIGHUP", None)):
+        if sig is not None:
+            signal.signal(sig, _shutdown)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
+        srv.server_close()
         state.preview.stop()
 
 

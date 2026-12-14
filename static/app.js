@@ -5,7 +5,7 @@
   var state = { job: null, es: null, files: {}, active: null, steps: {}, t0: 0, timer: null, previewUrl: null };
 
   var STEP_NAMES = {
-    toolchain: "Checking Node.js", download: "Loading 9 specialist models", runtime: "Preparing the runtime", install: "Preparing the Next.js template",
+    toolchain: "Checking Node.js", download: "Loading 9 tiny specialist models", runtime: "Preparing the runtime", install: "Preparing the Next.js template",
     plan: "Planning the app", data: "Writing schema and types", api: "Writing API routes", auth: "Adding login and sessions",
     pages: "Building pages and dashboard", ui: "Building tables and forms", assemble: "Assembling the project",
     "verify:prisma_validate": "Validating the Prisma schema", "verify:prisma_generate": "Generating the Prisma client",
@@ -17,8 +17,8 @@
   function status() {
     fetch("/api/status").then(function (r) { return r.json(); }).then(function (s) {
       var parts = [];
-      parts.push(s.cached_models === s.total_models ? "All " + s.total_models + " models cached, builds run offline" :
-        (s.cached_models + "/" + s.total_models + " models cached, the first build downloads the rest (about 570 MB, once)"));
+      parts.push(s.cached_models === s.total_models ? "All " + s.total_models + " tiny specialist models cached, builds run offline" :
+        (s.cached_models + "/" + s.total_models + " tiny specialist models cached, the first build downloads the rest (about 570 MB, once)"));
       if (!s.node) parts.unshift("Node.js not found");
       else if (!s.api_key && s.cached_models < s.total_models) parts.unshift("Set MODCLUSTER_API_KEY to download the models");
       $("status-line").textContent = parts.join(" · ");
@@ -175,7 +175,7 @@
     if (t === "step" && st === "download") {
       if (ev.status !== "start") state.dl += 1;
       var all = state.dl >= 9;
-      setStep("download", all ? (ev.status === "cached" ? "cached" : "done") : "start", "Loading 9 specialist models (" + state.dl + "/9)", null,
+      setStep("download", all ? (ev.status === "cached" ? "cached" : "done") : "start", "Loading 9 tiny specialist models (" + state.dl + "/9)", null,
         null, all ? null : ev.model);
       return;
     }

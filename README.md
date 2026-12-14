@@ -1,6 +1,6 @@
 # ModCluster Web Builder (example)
 
-A local, Lovable-style web app builder. Type what you want, and nine ModCluster specialist AI models plan it, write a full Next.js + Prisma + SQLite app, compile it and open a live preview, all on your own machine.
+A local, Lovable-style web app builder. Type what you want, and 9 tiny specialist models plan it, write a full Next.js + Prisma + SQLite app, compile it and open a live preview, all on your own machine.
 
 ![Workspace: progress feed, file tree and live preview](docs/workspace.png)
 
@@ -18,7 +18,7 @@ This repo contains no model weights and no secrets. The SDK downloads the models
 - Node.js 18.18+ with npm (to compile and run the generated Next.js app)
 - A C compiler (gcc or clang), used once to build the SDK's small native runtime
 - A ModCluster API key, free at https://modcluster.com/dashboard (needed for the first download only)
-- About 1.3 GB of disk: 570 MB of models and about 600 MB for the shared Next.js template
+- Disk: the 9 tiny specialist models are about 63 MB each, about 570 MB in total (downloaded once)
 
 ## Quick start
 
@@ -37,10 +37,10 @@ ModCluster Web Builder on http://localhost:8765  (models cache: /home/you/.cache
 
 Open http://localhost:8765, pick an example such as "A gym workout log" or type your own, and press **Build**.
 
-> **SDK version note.** `ModCluster.build_app()` is in the SDK pull request [davolu/modcluster-sdk#4](https://github.com/davolu/modcluster-sdk/pull/4) and is not in a PyPI release yet, so `requirements.txt` installs the SDK from that branch with git:
+> **SDK version note.** `ModCluster.build_app()` is on `main` of [davolu/modcluster-sdk](https://github.com/davolu/modcluster-sdk) (merged in [pull request #4](https://github.com/davolu/modcluster-sdk/pull/4)) but is not in a PyPI release yet, so `requirements.txt` installs the SDK from `main` with git:
 >
 > ```text
-> modcluster[builder] @ git+https://github.com/davolu/modcluster-sdk.git@builder-runner#subdirectory=python
+> modcluster[builder] @ git+https://github.com/davolu/modcluster-sdk.git@main#subdirectory=python
 > ```
 >
 > Once it is released this becomes `pip install "modcluster[builder]"`.
@@ -61,15 +61,15 @@ npx next start        # or: npx next dev
 
 ## How caching works
 
-The first build downloads the 9 models once (about 570 MB, sha256 checked) into ``/.cache/modcluster/nextjs/`, compiles the native runtime and runs `npm ci` once for the Next.js template. After that every build runs offline from the cache, with no internet needed. Change the location with `MODCLUSTER_CACHE`.
+The first build downloads the 9 tiny specialist models once (about 570 MB, sha256 checked) into ``/.cache/modcluster/nextjs/`, compiles the native runtime and runs `npm ci` once for the Next.js template. After that every build runs offline from the cache, with no internet needed. Change the location with `MODCLUSTER_CACHE`.
 
 | Path | What it is |
 | --- | --- |
-| ``/.cache/modcluster/nextjs/<model>/` | weights for each of the 9 specialist AI models |
+| ``/.cache/modcluster/nextjs/<model>/` | weights for each of the 9 tiny specialist models |
 | ``/.cache/modcluster/nextjs/_runtime/` | the compiled cr4gen runtime |
 | ``/.cache/modcluster/nextjs/_template-*/` | the Next.js + Prisma template and its `node_modules` (shared by every generated app) |
 
-## The nine specialist AI models
+## The 9 tiny specialist models
 
 | Model | Job |
 | --- | --- |
