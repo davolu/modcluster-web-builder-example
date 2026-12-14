@@ -1,0 +1,4 @@
+# Until the App Builder runner ships in a modcluster release, install the SDK from its pull request branch:
+modcluster[builder] @ git+https://github.com/davolu/modcluster-sdk.git@builder-runner#subdirectory=python
+# After the release this becomes:
+# modcluster[builder]>=0.2.2

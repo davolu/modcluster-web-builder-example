@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ModCluster Web Builder</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%237c5cff'/><path d='M9 22V10l7 7 7-7v12' stroke='white' stroke-width='3' fill='none' stroke-linejoin='round'/></svg>">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <!-- Landing: one big centered prompt -->
+  <section id="landing" class="landing">
+    <div class="glow"></div>
+    <header class="brand"><span class="logo">M</span> ModCluster <span class="muted">Web Builder</span></header>
+    <div class="hero">
+      <h1>What do you want to build?</h1>
+      <p class="sub">Describe an app. Nine specialist AI models plan it, write it, compile it and open a live preview, all on your machine.</p>
+      <form id="hero-form" class="prompt-box">
+        <textarea id="hero-prompt" rows="3" placeholder="A gym workout log with exercises, sets and reps..." autofocus></textarea>
+        <div class="prompt-actions">
+          <span id="status-line" class="muted small"></span>
+          <button type="submit" class="btn-primary" id="hero-submit">Build <span aria-hidden="true">&#8594;</span></button>
+        </div>
+      </form>
+      <div class="chips" id="chips">
+        <button class="chip" type="button">A todo app</button>
+        <button class="chip" type="button">A gym workout log</button>
+        <button class="chip" type="button">An invoice tracker</button>
+        <button class="chip" type="button">A recipe box with ingredients</button>
+        <button class="chip" type="button">A CRM with companies and contacts</button>
+      </div>
+    </div>
+    <footer class="foot muted small">Runs locally with the <a href="https://github.com/davolu/modcluster-sdk" target="_blank" rel="noopener">ModCluster SDK</a>. Next.js + Prisma + SQLite output.</footer>
+  </section>
+
+  <!-- Workspace: sidebar (chat + progress + files) and preview/code pane -->
+  <section id="workspace" class="workspace hidden">
+    <aside class="sidebar">
+      <header class="brand small-brand"><span class="logo">M</span> ModCluster <span class="muted">Web Builder</span>
+        <button id="new-btn" class="btn-ghost" title="Start a new app">+ New</button></header>
+      <div class="scroll">
+        <div id="chat" class="chat"></div>
+        <div class="panel">
+          <div class="panel-title">Progress <span id="elapsed" class="muted small"></span></div>
+          <ol id="steps" class="steps"></ol>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Files <span id="file-count" class="muted small"></span></div>
+          <div id="tree" class="tree"></div>
+        </div>
+      </div>
+      <form id="side-form" class="side-form">
+        <textarea id="side-prompt" rows="2" placeholder="Build another app..."></textarea>
+        <button class="btn-primary" type="submit">Build</button>
+      </form>
+    </aside>
+    <main class="pane">
+      <div class="pane-bar">
+        <div class="tabs">
+          <button class="tab active" data-tab="preview">Preview</button>
+          <button class="tab" data-tab="code">Code</button>
+        </div>
+        <div class="url" id="url-bar"><span class="dot"></span><span id="url-text">Waiting for the build...</span></div>
+        <a id="open-link" class="btn-ghost hidden" target="_blank" rel="noopener">Open &#8599;</a>
+      </div>
+      <div class="pane-body">
+        <div id="preview-pane" class="view">
+          <div id="preview-empty" class="empty">
+            <div class="orb"></div>
+            <div id="preview-msg">Your app will appear here once it compiles.</div>
+          </div>
+          <iframe id="preview" title="Live preview" class="hidden"></iframe>
+        </div>
+        <div id="code-pane" class="view hidden">
+          <div class="code-head"><span id="code-path" class="muted">Pick a file from the tree</span></div>
+          <pre class="code"><code id="code"></code></pre>
+        </div>
+      </div>
+    </main>
+  </section>
+  <script src="/static/vendor/mini-highlight.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
